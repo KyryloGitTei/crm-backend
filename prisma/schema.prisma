@@ -1,0 +1,61 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Client {
+  id        String    @id @default(uuid())
+  name      String
+  contact   String    // Телефон, ТГ или Инста
+  source    String    // IG, TG, Site
+  stage     String    // Новый, Прогреть, Оплата и т.д.
+  tags      String?   // JSON строка или просто текст через запятую
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  bookings  Booking[]
+}
+
+model Route {
+  id          String    @id @default(uuid())
+  name        String    // Лісова казка, Північні карпати, Спартанський
+  duration    Int       // Часы
+  price       Int       // Цена (3500, 4100, 4700)
+  maxCapacity Int       @default(6) // Максимум 6 человек на слот
+  bookings    Booking[]
+}
+
+model Booking {
+  id            String   @id @default(uuid())
+  clientId      String
+  client        Client   @relation(fields: [clientId], references: [id])
+  routeId       String
+  route         Route    @relation(fields: [routeId], references: [id])
+  date          DateTime @db.Date // Только дата
+  timeSlot      String   // 10:00, 11:00, 15:00, 16:00
+  peopleCount   Int      @default(1) // Количество друзей + сам клиент
+  status        String   @default("Pending") // Pending, Confirmed, Cancelled
+  prepaidAmount Int      @default(0) // Внесенная предоплата
+  totalAmount   Int      @default(0) // Полная стоимость
+  isFullyPaid   Boolean  @default(false)
+  paymentId     String?  // ID от ПУМБ
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Task {
+  id            String   @id @default(uuid())
+  title         String
+  description   String?
+  isCompleted   Boolean  @default(false)
+  isAIGenerated Boolean  @default(false)
+  dueDate       DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
